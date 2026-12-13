@@ -60,7 +60,10 @@ try {
 
 // ---- dossier refusals: the same shape in every make.fun game kit's main.ts ----
 
-/** Make every file and directory under `dir` readable by others (files 644, directories 755). */
+/** Make every file and directory under `dir` readable by others (files 644, directories 755).
+ *  Never chmod `dir` itself: in the grader it is /output, a mount owned by root, and
+ *  chmod on it fails with EPERM (exit 1). Every subdirectory still gets 0755 from its
+ *  parent's loop, so only the handed-in root is left untouched. */
 function chmodTree(dir: string): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
@@ -71,7 +74,6 @@ function chmodTree(dir: string): void {
       chmodSync(path, 0o644);
     }
   }
-  chmodSync(dir, 0o755);
 }
 
 /**
